@@ -59,6 +59,7 @@ jobs:
       - run: uv run --locked --no-default-groups --group dev tox run
         env:
           TOX_ENV: ${{ matrix.tox || format('py{0}', matrix.python) }}
+  # type checks
   typing:
     runs-on: ubuntu-latest
     steps:
