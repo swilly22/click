@@ -18,7 +18,8 @@ def measure_table(rows: cabc.Iterable[tuple[str, str]]) -> tuple[int, ...]:
         for idx, col in enumerate(row):
             widths[idx] = max(widths.get(idx, 0), term_len(col))
 
-    return tuple(y for x, y in sorted(widths.items()))
+    out = tuple(y for x, y in sorted(widths.items()))
+    return out
 
 
 def iter_rows(
