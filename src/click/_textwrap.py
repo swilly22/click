@@ -89,7 +89,7 @@ class TextWrapper(textwrap.TextWrapper):
             self.subsequent_indent = old_subsequent_indent
 
     def indent_only(self, text: str) -> str:
-        rv = []
+        rv: list[str] = []
 
         for idx, line in enumerate(text.splitlines()):
             indent = self.initial_indent
