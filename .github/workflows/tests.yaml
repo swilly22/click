@@ -5,11 +5,33 @@ on:
   push:
     branches: [main, stable]
     paths-ignore: ['docs/**', 'README.md']
-permissions: {}
+permissions:
+  contents: read
+  actions: write
+  pull-requests: write
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  test-impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -e . pytest pytest-cov
+      - id: auryn
+        uses: FalkorDB/auryn-test-impact@v1
+        continue-on-error: true
+      - name: Run the tests
+        env:
+          ALL: ${{ steps.auryn.outcome != 'success' || steps.auryn.outputs.run-all != 'false' || steps.auryn.outputs.pytest-plugin-dir == '' }}
+          SELECT: ${{ steps.auryn.outputs.pytest-plugin-dir }}
+        run: |
+          if [ "$ALL" = true ]; then pytest
+          elif [ -s "$SELECT/auryn_tests.txt" ]; then PYTHONPATH="$SELECT${PYTHONPATH:+:$PYTHONPATH}" pytest -p auryn_select
+          else echo "No tests affected."; fi
   tests:
     name: ${{ matrix.name || matrix.python }}
     runs-on: ${{ matrix.os || 'ubuntu-latest' }}
