@@ -331,4 +331,4 @@ def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]:
 
 
 def poc_helper(text: str) -> str:
-    return text.strip().upper()
+    return text.strip().lower()
