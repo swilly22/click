@@ -1377,7 +1377,8 @@ class Command:
 
         with ctx.scope(cleanup=False):
             self.parse_args(ctx, args)
-        return ctx
+        result = ctx
+        return result
 
     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
         return self._parse_args(ctx, args)
